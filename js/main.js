@@ -271,7 +271,7 @@ let talk = null;
 function say2() { $('talkT').textContent = talk.lines[talk.i]; $('talkN').textContent = talk.i < talk.lines.length - 1 ? 'つぎへ' : 'いっしょに踊る'; talk.t = T; pop(); }
 function nextTalk() { if (!talk) return; if (++talk.i < talk.lines.length) return say2(); talk = null; $('talk').hidden = true; $('epiBot').hidden = false; epiT = T; beatN = -1; chime(); }
 function tickTalk(g, L, R2, top) {
-  const i = talk.i, u = T - talk.t, n = talk.lines.length, e = calmMotion ? 1 : 1 + .12 * Math.exp(-u * 6) * Math.cos(u * 20), last = i === n - 1; rays(g, 850, 560, 1700, last ? ['#fff3a8', '#ffb3d1'] : ['#fff3a8', '#ffe08a'], calmMotion ? 0 : T * .05, 14, last ? .6 : .35);
+  goalSign(g, 850); const i = talk.i, u = T - talk.t, n = talk.lines.length, e = calmMotion ? 1 : 1 + .12 * Math.exp(-u * 6) * Math.cos(u * 20), last = i === n - 1; rays(g, 850, 560, 1700, last ? ['#fff3a8', '#ffb3d1'] : ['#fff3a8', '#ffe08a'], calmMotion ? 0 : T * .05, 14, last ? .6 : .35);
   mesh.mood = ['sad', 'puzzled', 'happy', 'happy', 'fun'][i]; drawDog(g, 690, 818 - (last && !calmMotion ? Math.abs(Math.sin(T * 6)) * 24 : 0), G.k, true); heroAt(g, 1050, 830, G.fit, ['shock', 'proud', 'dance', 'pose', 'dance2'][i], { s: 1.25, sx: 2 - e, sy: e }); if (last) sfx(g, '楽しい！', 850, 440, 84, -.07);
 }
 function epilogue() { show('epi'); talk = { lines: voices(), i: 0, t: T }; $('talk').hidden = false; $('epiBot').hidden = true; run++; epiT = T; beatN = -1; mesh.mood = 'fun'; mesh.eyeC = null; $('epiScore').textContent = dogScore; $('photo').hidden = true; $('count').textContent = ''; say2(); $('talkN').focus(); }
