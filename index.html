@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>便法</title>
+<meta name="claude:search" content="便法という日本語のブラウザゲーム。かっこいい線と姿勢を目指して犬を描くと採点され、描いた犬がそのまま動き出して道で吠える。食べ物、とおまわり、服装、目かくし、耳かくしの順に普通でない方法を試して静かにさせ、目的地でゴールする。最後に犬とダンスして記念写真を撮れる。黄色と藍色のポップな日本の住宅街のイラスト。お絵かきゲーム、犬のゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="犬を描いて、その犬に出会う。普通の線を越えて進む、お絵かきギャグゲーム「便法」">
+<meta property="og:title" content="便法"><meta property="og:description" content="いつもの線では、犬は動かない。普通の線を越えて、犬を描こう。"><meta property="og:type" content="website"><meta property="og:url" content="https://dosgozi-beep.github.io/benpo/"><meta property="og:image" content="https://dosgozi-beep.github.io/benpo/art/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/plug2.webp" type="image/webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yuji+Boku&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--yel:#ffc81f;--ink:#1c2466;--red:#e5344d;--blue:#2f6fe0;--mist:#e9e6f5;--d:"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif;--b:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;--f:"Yuji Boku","Yu Mincho","Noto Serif JP",serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--yel);color:var(--ink);font:500 16px/1.6 var(--b);overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2,p{margin:0}h2{font:400 clamp(22px,3.4vw,34px)/1.2 var(--d)}[hidden]{display:none!important}
+button{font:700 16px/1.25 var(--b);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:8px 18px;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active,button[aria-pressed=true]{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}.go{background:var(--red);color:#fff;font:400 19px/1.2 var(--d);padding:14px 28px}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column}.full{position:absolute;inset:0;width:100%;height:100%;display:block}
+#snd{position:fixed;top:12px;right:12px;z-index:30;padding:6px 12px;font-size:14px;min-height:44px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#title .in{position:relative;padding:clamp(20px,6vh,70px) clamp(20px,6vw,90px);display:flex;flex-direction:column;align-items:flex-start;gap:16px;height:100%;pointer-events:none}#title button{pointer-events:auto}
+#title h1{font:400 clamp(92px,min(17vw,34vh),240px)/.95 var(--d);letter-spacing:-.03em}
+#title p{font:700 clamp(17px,2vw,23px)/1.6 var(--b);max-width:20em}.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+@media(max-width:760px){#title .row{margin-top:auto}}
+</style>
+<section class="scr" id="title"><canvas class="full" id="cT"></canvas><div class="in"><h1>便法</h1><p>いつもの線では、犬は動かない。<br>普通の線を越えて、犬を描こう。</p><div class="row"><button class="go" id="bStart">犬を描く</button><button id="bResume" hidden>前に描いた犬で出かける</button></div><small id="credit">声 VOICEVOX:白上虎太郎</small></div></section>
+
+<style>
+#draw{background:var(--blue);color:#fff}#draw .wrap{flex:1;display:grid;grid-template-columns:196px minmax(0,1fr) 210px;gap:20px;padding:16px 20px 18px;min-height:0}
+#draw .col{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:2px 4px 8px 2px}#draw h2{font-size:24px}#draw h3{font:700 15px/1.3 var(--b);margin:6px 0 0}
+#draw .mid{display:flex;align-items:center;justify-content:center;container-type:size}
+#paper{position:relative;width:min(100cqw,133.33cqh);aspect-ratio:4/3;background:#fff;border-radius:6px;box-shadow:0 0 0 4px var(--ink),12px 14px 0 4px rgba(28,36,102,.45)}#paper canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:6px}#cLive{cursor:crosshair}
+.br{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px;text-align:left;padding:4px 8px;font-size:15px;min-height:50px}.br canvas{width:58px;height:36px}.br[aria-pressed=true]{background:var(--yel)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%}.sw button[aria-pressed=true]{outline:4px solid var(--yel);outline-offset:1px}
+#draw label{display:block;font-weight:700;font-size:15px}input[type=range]{width:100%;height:34px;accent-color:var(--yel)}
+.ps{display:flex;flex-direction:column;gap:8px}.ps button{font-size:15px;min-height:44px;padding:6px 12px}.ps button[aria-pressed=true]{background:var(--yel)}#note{font-size:15px;line-height:1.5;min-height:3em}
+@media(min-width:861px){#draw .Rr{padding-top:54px}}#draw .act{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+@media(max-width:860px){#draw .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px}#draw .col{overflow:visible;padding:0}#draw .L{display:contents}#draw .L>.hd{order:0;padding-right:110px}#draw .mid{order:1}#draw .tools{order:2;display:flex;flex-direction:column;gap:8px}#draw .Rr{order:3}.brs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.br{flex:none;grid-template-columns:44px auto;font-size:14px}.br canvas{width:44px;height:28px}#draw .ps{flex-direction:row;overflow-x:auto;padding-bottom:6px}.ps button{flex:none}#note{min-height:0;font-size:14px}#draw .act{flex-direction:row;margin:0}#draw .act button{flex:1;padding:8px 6px}.Rr h3,.tools h3{display:none}.two{display:flex;gap:12px;align-items:center}.two label{flex:1}#draw .wrap{grid-template-rows:auto minmax(0,1fr) auto auto}}
+@media(min-width:861px){.L{display:flex}.brs{display:flex;flex-direction:column;gap:9px}.tools{display:flex;flex-direction:column;gap:10px}}
+</style>
+<section class="scr" id="draw" hidden><div class="wrap">
+<div class="col L"><div class="hd"><h2>犬を描く</h2><p id="note"></p></div><div class="tools"><div class="brs" id="brs"></div><div class="two"><div class="sw" id="sw"></div><label>太さ<input type="range" id="size" min="6" max="46" value="18"></label></div></div></div>
+<div class="mid"><div id="paper"><canvas id="cGuide" width="1000" height="750"></canvas><canvas id="cInk" width="1000" height="750"></canvas><canvas id="cLive" width="1000" height="750" aria-label="犬を描く紙"></canvas></div></div>
+<div class="col Rr"><h3>姿勢の下絵</h3><div class="ps" id="ps"></div><div class="act"><button id="bUndo">ひとつ戻す</button><button id="bClear">全部消す</button><button class="go" id="bJudge">採点する</button></div></div>
+</div></section>
+
+<style>
+#result{background:var(--ink);color:#fff;overflow:auto}#result .wrap{margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;width:min(1080px,100%);padding:60px 22px 30px}
+#rPic{width:100%;background:#fff;border-radius:6px;transform:rotate(-2deg);display:block}#score{font:400 clamp(76px,13vw,150px)/1 var(--d);color:var(--yel);font-variant-numeric:tabular-nums}#score small{font-size:.3em}
+.bar{display:grid;grid-template-columns:7em 1fr 3.8em;gap:10px;align-items:center;font-weight:700;font-size:15px;margin:8px 0}.bar i{height:16px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;display:block}.bar b{display:block;height:100%;background:var(--yel);border-radius:8px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}.bar span{text-align:right;font-variant-numeric:tabular-nums}
+#rSay{font:400 22px/1.4 var(--d);margin:10px 0 6px}#rTip{margin-bottom:20px}
+@media(max-width:760px){#result .wrap{grid-template-columns:minmax(0,1fr);padding-top:70px}#rPic{max-width:300px;margin:auto}}
+</style>
+<section class="scr" id="result" hidden><div class="wrap"><canvas id="rPic" width="1000" height="750"></canvas><div><p id="rHead">かっこいいポイント</p><div id="score" aria-live="polite">0<small>点</small></div><div id="bars"></div><p id="rSay"></p><p id="rTip"></p><div class="row" id="rBtn"></div></div></div></section>
+
+<style>
+#rig{background:var(--yel)}#eyeN{margin-top:10px}#eyeN button[aria-pressed=true]{background:var(--blue);color:#fff}#rig .wrap{margin:auto;width:min(760px,100%);padding:60px 18px 20px;display:flex;flex-direction:column;gap:14px;max-height:100%}#rigBox{position:relative;width:min(100%,calc((100dvh - 350px)*1.333));margin:0 auto;aspect-ratio:4/3;background:#fff;border-radius:6px;box-shadow:0 0 0 4px var(--ink)}#cRig{width:100%;height:100%;display:block}
+.pin{position:absolute;width:56px;height:56px;min-height:0;margin:-28px;border-radius:50%;padding:0;font:400 17px/1 var(--d);background:rgba(229,52,77,.88);color:#fff;box-shadow:none;touch-action:none;cursor:grab}.pin:active{transform:none;cursor:grabbing}.pin.w{font-size:12px}
+</style>
+<section class="scr" id="rig" hidden><div class="wrap"><div><h2>犬に命を吹き込む</h2><p>印を、描いた犬の目・両耳・口・しっぽの先に合わせる。その場所が動くようになる。</p><div class="row" id="eyeN" role="group" aria-label="描いた目の数"><b>描いた目の数</b><button id="eye1">1つ</button><button id="eye2">2つ</button></div></div><div id="rigBox"><canvas id="cRig" width="1000" height="750"></canvas></div><div class="row"><button id="bTest">吠えさせてみる</button><button class="go" id="bGo">この犬で出かける</button></div></div></section>
+
+<style>
+#play{background:var(--ink)}#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+#hud{position:absolute;top:12px;left:12px;right:120px;max-width:430px;pointer-events:none}#hud .g{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:700;font-size:15px}#hud i{flex:1;height:18px;border-radius:9px;background:var(--mist);overflow:hidden}#gg{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .7s}
+#say{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:max-content;max-width:min(92%,620px);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 20px;font:700 clamp(16px,2vw,20px)/1.5 var(--b);text-align:center;pointer-events:none}#say:empty{display:none}
+#pan{background:var(--ink);color:#fff;padding:12px 16px 18px}#steps{display:flex;gap:6px;justify-content:center;margin:0 auto 10px;padding:0;list-style:none;max-width:1000px}#steps li{flex:1 1 auto;word-break:keep-all;text-align:center;font-weight:700;font-size:15px;padding:5px 4px;border-radius:10px;border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);line-height:1.3}#steps li.on{background:var(--yel);color:var(--ink);border-color:var(--yel)}#steps li.done{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red)}
+#ask{min-height:1.6em;text-align:center;font-weight:700;margin-bottom:8px}#opts{display:flex;gap:12px;justify-content:center;max-width:1000px;margin:auto;min-height:124px}#opts button{flex:1;max-width:230px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px 8px;font-size:15px;touch-action:none;justify-content:space-between;box-shadow:0 5px 0 var(--blue)}#opts button,#say{word-break:auto-phrase;overflow-wrap:anywhere}#opts canvas{width:84px;height:84px;pointer-events:none}#opts button[aria-pressed=true]{background:var(--yel)}#opts .go{flex:none;align-self:center;max-width:none;box-shadow:0 5px 0 #8b1528;justify-content:center;font-size:19px;padding:14px 28px}
+#ghost{position:fixed;width:130px;height:130px;margin:-65px;pointer-events:none;z-index:20}
+#map{position:absolute;inset:0;background:rgba(28,36,102,.75);display:flex;align-items:center;justify-content:center;padding:10px}#map>div{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:14px;width:min(820px,100%,calc((100% - 0px)*1));max-height:100%;display:flex;flex-direction:column;gap:8px}#cMap{width:100%;max-height:calc(100vh - 420px);min-height:170px;object-fit:contain;touch-action:none;cursor:crosshair;border-radius:8px;display:block}
+@media(max-width:700px){#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#opts button{font-size:13px;letter-spacing:-.05em;padding:4px 0 6px;line-height:1.25;border-radius:12px}#opts canvas{width:60px;height:60px}#opts .go{grid-column:1/-1;justify-self:center;font-size:18px}#steps li{font-size:13px}#pan{padding:10px 8px 14px}#say{top:76px}}
+</style>
+<section class="scr" id="play" hidden><div id="stage"><canvas class="full" id="cP"></canvas><div id="hud"><div class="g">ほえゲージ<i><span id="gg" style="width:100%"></span></i></div></div><div id="say" aria-live="polite"></div>
+<div id="map" hidden><div><p><b>家から目的地まで、指で道を引く。</b>犬の円に入ると見つかる。まっすぐは平素の道。</p><canvas id="cMap" width="800" height="500"></canvas><div class="row"><button id="bAuto">足にまかせて歩く</button><span id="mapSay" aria-live="polite"></span></div></div></div></div>
+<div id="pan"><ol id="steps"></ol><p id="ask"></p><div id="opts"></div></div></section>
+
+<style>
+#end{background:var(--red);color:#fff}#end .in{position:relative;display:flex;flex-direction:column;height:100%;padding:clamp(64px,9vh,90px) clamp(20px,7vw,110px) 22px}
+#end blockquote{word-break:auto-phrase;margin:0 0 clamp(12px,2.6vh,26px);font:400 clamp(21px,3vw,38px)/1.5 var(--f);text-wrap:pretty;opacity:0;transform:translateY(14px);transition:.9s}#end blockquote.on{opacity:1;transform:none}#end blockquote:nth-of-type(2){font-size:clamp(28px,4.8vw,62px);line-height:1.3}
+#end .row{margin-top:auto}#end .row .go{background:var(--yel);color:var(--ink)}
+</style>
+<section class="scr" id="end" hidden><canvas class="full" id="cE"></canvas><div class="in">
+<blockquote>便法とは平素やっている通りにしたら同じだから他の方法でやりなさい、ということだ</blockquote>
+<blockquote>便法でやってこそ素敵だ</blockquote>
+<blockquote>便法とは普通の線、一般的な線を越えてやることだ</blockquote>
+<div class="row"><button class="go" id="bEpi">エピローグへ</button></div></div></section>
+<style>
+#talk{position:absolute;left:50%;top:98px;transform:translateX(-50%);width:min(92%,680px);background:#fff;border:4px solid var(--ink);border-radius:24px;padding:18px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}#talk::after{content:"";position:absolute;left:62%;bottom:-22px;width:26px;height:26px;background:#fff;border:4px solid var(--ink);border-width:0 4px 4px 0;transform:translateY(-8px) rotate(45deg)}#talkT{font:700 clamp(18px,2.4vw,25px)/1.5 var(--b);word-break:auto-phrase;text-wrap:balance}#talkN{position:relative;z-index:1;font-size:17px;padding:10px 24px}#epi .top{position:absolute;top:12px;left:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 16px;font-weight:700;line-height:1.3}#epiScore{font:400 34px/1 var(--d);color:var(--red)}
+#epi{background:var(--ink)}#hall{position:relative;flex:1;min-height:0;overflow:hidden}#epi .bot{padding:14px 12px 20px;gap:12px;justify-content:center}#count{position:absolute;inset:0 0 20%;display:grid;place-items:center;font:400 180px/1 var(--d);color:#fff;-webkit-text-stroke:6px var(--ink);pointer-events:none}#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#photo{position:absolute;inset:0;z-index:40;background:rgba(28,36,102,.86);color:#fff;display:flex;flex-direction:column;align-items:center;gap:18px;padding:64px 16px 0;overflow:auto;overscroll-behavior:contain}#photo>*{flex:none}#photo .row{position:sticky;bottom:0;width:100%;justify-content:center;gap:10px;padding:12px 0 16px;background:linear-gradient(transparent,rgba(28,36,102,.95) 30%)}#aImg{width:min(900px,100%);border-radius:6px;-webkit-user-select:auto;user-select:auto}#pImg{max-width:min(760px,100%);max-height:calc(100dvh - 190px);border-radius:4px;transform:rotate(-1.5deg);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+#credit{font:500 13px/1.5 var(--b);position:absolute;right:16px;bottom:10px}@media(max-width:760px){#credit{left:24px;right:auto;bottom:6px}}
+</style>
+<section class="scr" id="epi" hidden><div id="hall"><canvas class="full" id="cD"></canvas><div class="top">犬のかっこいいポイント<br><span id="epiScore">0</span> 点</div><div id="count" aria-live="assertive"></div><div id="talk" hidden><p id="talkT" aria-live="polite"></p><button id="talkN" class="go">つぎへ</button></div></div><div class="row bot" id="epiBot"><button class="go" id="bShot">記念写真を撮る</button><button id="bAgain">もう一度遊ぶ</button><button id="bNew">新しい犬を描く</button></div><div id="flash"></div>
+<div id="photo" role="dialog" aria-label="記念写真" hidden><img id="pImg" alt="犬と主人公のゴール記念写真"><h2>ここまでのアルバム</h2><img id="aImg" alt="ここまでの道のりのアルバム"><p id="pHint">写真やアルバムを長押し、または右クリックすると保存できる。</p><div class="row"><button class="go" id="pSave" hidden>写真を保存</button><button id="aSave" hidden>アルバムを保存</button><button id="pClose">ダンスにもどる</button></div></div></section>
+<button id="snd" aria-pressed="false">音 あり</button><canvas id="ghost" width="260" height="260" hidden></canvas>
+<script src="js/engine.js"></script><script src="js/scene.js"></script><script src="js/main.js"></script>
+</body></html>
